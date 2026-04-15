@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Independence Mock Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800">
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-xl bg-white p-8 rounded-xl shadow-lg text-center">
+            <h1 class="text-3xl font-bold text-slate-800 mb-4">Independence Mock Test</h1>
+            <p class="text-slate-600 mb-8">
+                Test your knowledge strictly based on the provided reviewer covering the Act of Proclamation of the Independence of the Filipino People. 
+                Contains 20 randomized questions with comprehensive feedback.
+            </p>
+            <button onclick="startQuiz()" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-8 rounded-lg shadow transition-colors">
+                Start Mock Test
+            </button>
+        </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="min-h-screen flex flex-col items-center py-10 px-4 hidden">
+        <div class="max-w-3xl w-full">
+            
+            <!-- Header & Progress -->
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="question-counter" class="text-xl font-bold text-slate-700">Question 1 of 20</h2>
+                <span id="score-display" class="bg-teal-100 text-teal-800 font-semibold py-1 px-3 rounded-full text-sm">
+                    Score: 0
+                </span>
+            </div>
+
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-8">
+                <div id="progress-bar" class="bg-teal-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-slate-200 mb-6">
+                <h3 id="question-text" class="text-xl md:text-2xl font-semibold text-slate-800 mb-6 leading-relaxed">
+                    <!-- Question goes here -->
+                </h3>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options go here -->
+                </div>
+            </div>
+
+            <!-- Detailed Feedback Section (Hidden by default) -->
+            <div id="feedback-section" class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-6 hidden">
+                <h4 class="font-bold text-slate-800 text-lg mb-4">Detailed Feedback:</h4>
+                <div id="feedback-container" class="space-y-4">
+                    <!-- Feedback blocks go here -->
+                </div>
+
+                <div class="mt-8 text-right">
+                    <button id="next-btn" onclick="nextQuestion()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-8 rounded-lg shadow transition-colors inline-flex items-center">
+                        Next Question
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FINISHED SCREEN -->
+    <div id="finished-screen" class="min-h-screen flex items-center justify-center p-4 hidden">
+        <div class="max-w-xl w-full bg-white p-8 rounded-xl shadow-lg text-center">
+            <h1 class="text-3xl font-bold text-slate-800 mb-4">Quiz Completed!</h1>
+            <div id="final-score" class="text-5xl font-extrabold text-teal-600 mb-2">
+                0 / 20
+            </div>
+            <p id="final-message" class="text-slate-600 mb-8">
+                <!-- Final message goes here -->
+            </p>
+            <button onclick="startQuiz()" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-8 rounded-lg shadow transition-colors">
+                Retake Quiz
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        const rawQuizData = [
+            {
+                question: "When was the Act of Proclamation of the Independence of the Filipino People?",
+                options: [
+                { text: "June 12, 1898", isCorrect: true, feedback: "The reviewer's title slide explicitly states the date as June 12, 1898." },
+                { text: "December 14, 1897", isCorrect: false, feedback: "This is the date the Pact of Biak-na-Bato was signed, not the proclamation of independence." },
+                { text: "May 19, 1898", isCorrect: false, feedback: "This is the date Emilio Aguinaldo returned to the Philippines, not the date of the proclamation." },
+                { text: "May 28, 1898", isCorrect: false, feedback: "This is the date of the Filipino Forces' first victory in Alapan, Imus." }
+                ]
+            },
+            {
+                question: "What was the Pact of Biak-na-Bato?",
+                options: [
+                { text: "A truce signed between a Spanish Colonial Governor-general and Emilio Aguinaldo", isCorrect: true, feedback: "The text defines it directly as a truce signed between Fernando Primo de Vera and Emilio Aguinaldo." },
+                { text: "A declaration of Philippine Independence", isCorrect: false, feedback: "The declaration of independence happened later on June 12, 1898, not during the Pact of Biak-na-Bato." },
+                { text: "A 16-page document outlining aspirations of freedom", isCorrect: false, feedback: "The 16-page document refers to the Act of the Declaration of the Independence, not the Pact of Biak-na-Bato." },
+                { text: "An agreement for US-Filipino collaboration against Spaniards", isCorrect: false, feedback: "US-Filipino collaboration was discussed in Hong Kong, separate from the Pact of Biak-na-Bato." }
+                ]
+            },
+            {
+                question: "Who was the Spanish Colonial Governor-general who signed the Pact of Biak-na-Bato?",
+                options: [
+                { text: "Fernando Primo de Vera", isCorrect: true, feedback: "The text identifies Fernando Primo de Vera as the Spanish Colonial Governor-general who signed the pact." },
+                { text: "E. Spencer", isCorrect: false, feedback: "E. Spencer was an American consul Aguinaldo met in Hong Kong." },
+                { text: "Rounseville Wildman", isCorrect: false, feedback: "Rounseville Wildman was a US Consul General Aguinaldo met in Hong Kong." },
+                { text: "Ambrosio Rianzares Bautista", isCorrect: false, feedback: "Bautista was the Auditor General of War who wrote and read the declaration." }
+                ]
+            },
+            {
+                question: "Where did Aguinaldo meet with American Forces to discuss US-Filipino collaboration?",
+                options: [
+                { text: "Hong Kong", isCorrect: true, feedback: "The reviewer states that Aguinaldo met American Forces in Hong Kong to discuss collaboration." },
+                { text: "Kawit, Cavite", isCorrect: false, feedback: "Kawit, Cavite is where the declaration of independence ceremony took place." },
+                { text: "Alapan, Imus", isCorrect: false, feedback: "Alapan, Imus is where the Filipino Forces won their first victory." },
+                { text: "Biak-na-Bato", isCorrect: false, feedback: "Biak-na-Bato is where the truce with the Spaniards was signed." }
+                ]
+            },
+            {
+                question: "Which US cruiser did Aguinaldo board to return to the Philippines on May 19, 1898?",
+                options: [
+                { text: "McCulloch", isCorrect: true, feedback: "The text specifies that Aguinaldo returned on board the US cruiser McCulloch." },
+                { text: "San Francisco de Malabon", isCorrect: false, feedback: "San Francisco de Malabon is the name of the place associated with the band that played the national anthem." },
+                { text: "Marcha Nacional", isCorrect: false, feedback: "Marcha Nacional Filipina is the name of the Philippine National Anthem." },
+                { text: "Alapan", isCorrect: false, feedback: "Alapan is the location of the Filipino Forces' first victory." }
+                ]
+            },
+            {
+                question: "Where was the newly-made Filipino flag hoisted following the Filipino Forces' first victory on May 28?",
+                options: [
+                { text: "Alapan, Imus", isCorrect: true, feedback: "The text states the first victory was in Alapan, Imus, and the flag was hoisted in Alapan." },
+                { text: "Kawit, Cavite", isCorrect: false, feedback: "Kawit, Cavite is where the independence ceremony took place later." },
+                { text: "Hong Kong", isCorrect: false, feedback: "Hong Kong is where Aguinaldo met with US forces." },
+                { text: "Aguinaldo's house", isCorrect: false, feedback: "Aguinaldo's house in Kawit was the site of the June 12 declaration, not the first hoisting." }
+                ]
+            },
+            {
+                question: "Where exactly did Emilio Aguinaldo declare Philippine Independence on June 12, 1898?",
+                options: [
+                { text: "At a ceremony in his house in Kawit, Cavite", isCorrect: true, feedback: "The reviewer explicitly mentions the declaration occurred at a ceremony in his house in Kawit, Cavite." },
+                { text: "On board the US cruiser McCulloch", isCorrect: false, feedback: "The McCulloch was the ship Aguinaldo used to return to the Philippines." },
+                { text: "In Alapan, Imus", isCorrect: false, feedback: "Alapan, Imus was the site of the first victory and the first hoisting of the flag." },
+                { text: "In Hong Kong", isCorrect: false, feedback: "Hong Kong was the location for discussions regarding US-Filipino collaboration." }
+                ]
+            },
+            {
+                question: "Who read the declaration of independence?",
+                options: [
+                { text: "Ambrosio Rianzares Bautista", isCorrect: true, feedback: "The text states 'Ambrosio Rianzares Bautista read the declaration'." },
+                { text: "Emilio Aguinaldo", isCorrect: false, feedback: "Aguinaldo declared independence, but Bautista was the one who wrote and read the text." },
+                { text: "Julian Felipe", isCorrect: false, feedback: "Julian Felipe was the composer of the Philippine National Anthem." },
+                { text: "Fernando Primo de Vera", isCorrect: false, feedback: "Fernando Primo de Vera was the Spanish Colonial Governor-general." }
+                ]
+            },
+            {
+                question: "How many persons signed the declaration of independence?",
+                options: [
+                { text: "177", isCorrect: true, feedback: "The text explicitly states the declaration was signed by 177 persons." },
+                { text: "16", isCorrect: false, feedback: "16 is the number of pages in the declaration document." },
+                { text: "12", isCorrect: false, feedback: "12 is the date in June when independence was declared." },
+                { text: "14", isCorrect: false, feedback: "14 is the date in December when the Pact of Biak-na-Bato was signed." }
+                ]
+            },
+            {
+                question: "Who was explicitly noted as being among the 177 signers of the declaration?",
+                options: [
+                { text: "An American Military officer", isCorrect: true, feedback: "The reviewer specifically highlights that the 177 signers included 'an American Military officer'." },
+                { text: "Fernando Primo de Vera", isCorrect: false, feedback: "Primo de Vera was the Spanish governor who signed the truce in 1897." },
+                { text: "Consul General Rounseville Wildman", isCorrect: false, feedback: "Wildman was a consul Aguinaldo met in Hong Kong, not mentioned as a signer." },
+                { text: "Consul E. Spencer", isCorrect: false, feedback: "Spencer was a consul met in Hong Kong, not mentioned as a signer." }
+                ]
+            },
+            {
+                question: "What was the Philippine National Anthem known as at the time of the declaration?",
+                options: [
+                { text: "Marcha Nacional Filipina", isCorrect: true, feedback: "The text states the anthem was 'then known as Marcha Nacional Filipina'." },
+                { text: "Banda de San Francisco de Malabon", isCorrect: false, feedback: "This was the name of the band that played the anthem." },
+                { text: "Pact of Biak-na-Bato", isCorrect: false, feedback: "This was the name of the truce signed in 1897." },
+                { text: "Act of Proclamation", isCorrect: false, feedback: "This is part of the title of the independence document itself." }
+                ]
+            },
+            {
+                question: "Who composed the Philippine National Anthem?",
+                options: [
+                { text: "Julian Felipe", isCorrect: true, feedback: "The text explicitly names Julian Felipe as the composer." },
+                { text: "Ambrosio Rianzares Bautista", isCorrect: false, feedback: "Bautista wrote the declaration act, not the anthem." },
+                { text: "Emilio Aguinaldo", isCorrect: false, feedback: "Aguinaldo was the revolutionary leader." },
+                { text: "Rounseville Wildman", isCorrect: false, feedback: "Wildman was an American consul." }
+                ]
+            },
+            {
+                question: "Which band played the Philippine National Anthem during the declaration?",
+                options: [
+                { text: "Banda de San Francisco de Malabon", isCorrect: true, feedback: "The text states the anthem was 'played by the Banda de San Francisco de Malabon'." },
+                { text: "The American Military Band", isCorrect: false, feedback: "The text mentions an American military officer, not a band." },
+                { text: "The Alapan Imus Band", isCorrect: false, feedback: "Alapan, Imus is a location, not the name of the band mentioned." },
+                { text: "The Kawit Cavite Band", isCorrect: false, feedback: "Kawit, Cavite is the location of the ceremony, not the band." }
+                ]
+            },
+            {
+                question: "What was Ambrosio Rianzares Bautista's official title when he was appointed to write the act?",
+                options: [
+                { text: "Auditor General of War", isCorrect: true, feedback: "The text states: 'Ambrosio Rianzares Bautista, then Auditor General of War...'." },
+                { text: "Colonial Governor-general", isCorrect: false, feedback: "This was the title of Fernando Primo de Vera." },
+                { text: "Consul General", isCorrect: false, feedback: "This was the title of Rounseville Wildman." },
+                { text: "Revolutionary leader", isCorrect: false, feedback: "This title is used in the text to describe Emilio Aguinaldo." }
+                ]
+            },
+            {
+                question: "What specific role was Ambrosio Rianzares Bautista appointed to in order to write the act?",
+                options: [
+                { text: "Special commissioner", isCorrect: true, feedback: "The reviewer notes he was appointed as a 'special commissioner' to write the act." },
+                { text: "Military officer", isCorrect: false, feedback: "An American military officer is mentioned as a signer, not Bautista's appointed role for the document." },
+                { text: "Consul", isCorrect: false, feedback: "Consuls were met in Hong Kong." },
+                { text: "Composer", isCorrect: false, feedback: "Julian Felipe was the composer." }
+                ]
+            },
+            {
+                question: "How long was the document containing the Act of the Declaration of the Independence?",
+                options: [
+                { text: "16 pages", isCorrect: true, feedback: "The text describes the result as a '16 page document'." },
+                { text: "177 pages", isCorrect: false, feedback: "177 refers to the number of persons who signed the document." },
+                { text: "14 pages", isCorrect: false, feedback: "14 is the date in December for the Biak-na-Bato truce." },
+                { text: "12 pages", isCorrect: false, feedback: "12 is the date in June for the proclamation." }
+                ]
+            },
+            {
+                question: "According to the reviewer, what did the 16-page document contain?",
+                options: [
+                { text: "Aspirations of freedom, sacrifices made, and the resulting revolution", isCorrect: true, feedback: "The text explicitly states it contained 'aspirations of freedom from Spanish rule, the sacrifices made, and the revolution that resulted from it'." },
+                { text: "The details of the US-Filipino collaboration and military strategies", isCorrect: false, feedback: "These were discussed in Hong Kong and are not listed as the contents of the 16-page document." },
+                { text: "The musical score for the Marcha Nacional Filipina", isCorrect: false, feedback: "The anthem was composed separately by Julian Felipe; the document contained text about freedom." },
+                { text: "The terms of the truce of the Pact of Biak-na-Bato", isCorrect: false, feedback: "The pact was signed earlier in 1897; the 16-page document was the declaration of independence." }
+                ]
+            },
+            {
+                question: "When was the document read in Kawit?",
+                options: [
+                { text: "Afternoon of the celebration", isCorrect: true, feedback: "The text specifies it was 'Read in Kawit, afternoon of the celebration'." },
+                { text: "Morning of the celebration", isCorrect: false, feedback: "The text specifically says 'afternoon', not morning." },
+                { text: "Evening of the celebration", isCorrect: false, feedback: "The text specifically says 'afternoon', not evening." },
+                { text: "Midnight of the celebration", isCorrect: false, feedback: "The text specifically says 'afternoon', not midnight." }
+                ]
+            },
+            {
+                question: "Name the two individuals specified as meeting with Aguinaldo in Hong Kong.",
+                options: [
+                { text: "Consul E. Spencer and Consul General Rounseville Wildman", isCorrect: true, feedback: "The text lists 'consul E.Spencer, consul General Rounseville Wildman' as examples of American forces he met." },
+                { text: "Fernando Primo de Vera and Julian Felipe", isCorrect: false, feedback: "Primo de Vera was the Spanish governor; Felipe was the anthem composer." },
+                { text: "Ambrosio Rianzares Bautista and Julian Felipe", isCorrect: false, feedback: "Bautista wrote the declaration; Felipe composed the anthem." },
+                { text: "Consul E. Spencer and Fernando Primo de Vera", isCorrect: false, feedback: "Primo de Vera was the Spanish governor, not met in Hong Kong." }
+                ]
+            },
+            {
+                question: "What occurred after the National Anthem was played by the Banda de San Francisco de Malabon?",
+                options: [
+                { text: "The Philippine flag was again unfurled", isCorrect: true, feedback: "The text states the anthem was played 'and the Philippine flag was again unfurled'." },
+                { text: "Aguinaldo boarded the McCulloch", isCorrect: false, feedback: "Aguinaldo boarded the McCulloch previously on May 19 to return to the Philippines." },
+                { text: "The Pact of Biak-na-Bato was signed", isCorrect: false, feedback: "The pact was signed earlier in December 1897." },
+                { text: "The Filipino forces fought in Alapan", isCorrect: false, feedback: "The battle in Alapan happened prior on May 28." }
+                ]
+            }
+        ];
+
+        // --- STATE VARIABLES ---
+        let currentQuestions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let showFeedback = false;
+
+        // --- DOM ELEMENTS ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const finishedScreen = document.getElementById('finished-screen');
+        
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        
+        const feedbackSection = document.getElementById('feedback-section');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const nextBtn = document.getElementById('next-btn');
+
+        const finalScore = document.getElementById('final-score');
+        const finalMessage = document.getElementById('final-message');
+
+        // --- UTILITIES ---
+        const shuffleArray = (array) => {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        };
+
+        // --- CORE LOGIC ---
+        function startQuiz() {
+            // Shuffle questions and options deeply
+            currentQuestions = shuffleArray(rawQuizData).map(q => ({
+                ...q,
+                options: shuffleArray(q.options)
+            }));
+            
+            currentIdx = 0;
+            score = 0;
+            
+            // UI transitions
+            startScreen.classList.add('hidden');
+            finishedScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            showFeedback = false;
+            const currentQ = currentQuestions[currentIdx];
+
+            // Update Header & Progress
+            questionCounter.textContent = `Question ${currentIdx + 1} of ${currentQuestions.length}`;
+            scoreDisplay.textContent = `Score: ${score}`;
+            progressBar.style.width = `${((currentIdx) / currentQuestions.length) * 100}%`;
+            
+            // Update Question
+            questionText.textContent = currentQ.question;
+
+            // Clear and Render Options
+            optionsContainer.innerHTML = '';
+            currentQ.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-lg border-2 border-slate-200 hover:border-teal-500 hover:bg-teal-50 text-slate-700 bg-white cursor-pointer transition-all duration-200 text-lg";
+                btn.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(65 + idx)}.</span> ${opt.text}`;
+                
+                btn.onclick = () => handleOptionClick(opt, btn, currentQ.options);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Hide feedback section initially
+            feedbackSection.classList.add('hidden');
+            feedbackSection.classList.remove('animate-fade-in');
+            
+            // Update next button text dynamically
+            nextBtn.innerHTML = currentIdx + 1 === currentQuestions.length ? 
+                'Finish Test <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>' : 
+                'Next Question <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>';
+        }
+
+        function handleOptionClick(selectedOpt, clickedBtn, allOptions) {
+            if (showFeedback) return; // Prevent multiple clicks
+            showFeedback = true;
+
+            if (selectedOpt.isCorrect) {
+                score++;
+                scoreDisplay.textContent = `Score: ${score}`;
+            }
+
+            // Style buttons based on correctness
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach((btn, idx) => {
+                const opt = allOptions[idx];
+                btn.classList.remove('border-slate-200', 'hover:border-teal-500', 'hover:bg-teal-50', 'text-slate-700', 'cursor-pointer');
+                btn.disabled = true;
+
+                if (opt.isCorrect) {
+                    btn.classList.add('border-green-500', 'bg-green-50', 'text-green-800', 'font-medium');
+                } else if (opt === selectedOpt && !opt.isCorrect) {
+                    btn.classList.add('border-red-500', 'bg-red-50', 'text-red-800');
+                } else {
+                    btn.classList.add('border-slate-100', 'bg-slate-50', 'text-slate-400', 'opacity-60', 'cursor-not-allowed');
+                }
+            });
+
+            renderFeedback(allOptions);
+        }
+
+        function renderFeedback(options) {
+            feedbackContainer.innerHTML = '';
+            
+            options.forEach((opt, idx) => {
+                const feedbackDiv = document.createElement('div');
+                const bgColor = opt.isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200';
+                const badgeColor = opt.isCorrect ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800';
+                const textColor = opt.isCorrect ? 'text-green-900' : 'text-red-900';
+                const feedbackTextColor = opt.isCorrect ? 'text-green-800' : 'text-red-800';
+                const statusText = opt.isCorrect ? 'Correct' : 'Incorrect';
+                
+                feedbackDiv.className = `p-4 rounded-md border ${bgColor}`;
+                feedbackDiv.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="font-bold uppercase tracking-wider text-xs px-2 py-1 rounded mr-3 mt-0.5 ${badgeColor}">
+                            ${statusText}
+                        </div>
+                        <div>
+                            <p class="font-semibold mb-1 ${textColor}">
+                                Option ${String.fromCharCode(65 + idx)}: ${opt.text}
+                            </p>
+                            <p class="text-sm ${feedbackTextColor}">
+                                ${opt.feedback}
+                            </p>
+                        </div>
+                    </div>
+                `;
+                feedbackContainer.appendChild(feedbackDiv);
+            });
+
+            feedbackSection.classList.remove('hidden');
+            // Trigger animation reflow
+            void feedbackSection.offsetWidth;
+            feedbackSection.classList.add('animate-fade-in');
+        }
+
+        function nextQuestion() {
+            if (currentIdx + 1 < currentQuestions.length) {
+                currentIdx++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            quizScreen.classList.add('hidden');
+            finishedScreen.classList.remove('hidden');
+            
+            finalScore.textContent = `${score} / ${currentQuestions.length}`;
+            finalMessage.textContent = score === currentQuestions.length 
+                ? "Perfect score! Excellent retention." 
+                : "Review the material and try again to get a perfect score!";
+        }
+    </script>
+</body>
+</html>
